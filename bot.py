@@ -4,21 +4,31 @@ from discord.ext import commands
 
 intents = discord.Intents.default()
 intents.message_content = True
-intents.members = True  # нужно для события on_member_join
+intents.members = True
 
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 WELCOME_CHANNEL_ID = int(os.environ["WELCOME_CHANNEL_ID"])
+RETRYWIN_ID = 1142510768340877433
 
 
 @bot.event
 async def on_ready():
     print(f"Запущен как {bot.user}")
 
+    for guild in bot.guilds:
+        if guild.name != "Рубико4":
+            continue
+
+        channel = guild.get_channel(WELCOME_CHANNEL_ID)
+        if channel is None:
+            continue
+
+        await channel.send(f"<@{RETRYWIN_ID}> сама такая")
+
 
 @bot.event
 async def on_member_join(member: discord.Member):
-    # Отправляем приветствие только на нужном сервере (если бот добавлен куда-то ещё)
     if member.guild.name != "Рубико4":
         return
 
