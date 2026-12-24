@@ -47,7 +47,7 @@ class KochView(discord.ui.View):
                 child.disabled = True
 
         await interaction.response.edit_message(
-            content=f"Коч принят! {member.mention} получил роль **{ROLE_NAME}**.",
+            content=f"Коч! Коч {member.mention} роль **{ROLE_NAME}**.",
             view=self,
         )
 
