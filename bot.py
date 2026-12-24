@@ -9,22 +9,11 @@ intents.members = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 WELCOME_CHANNEL_ID = int(os.environ["WELCOME_CHANNEL_ID"])
-RETRYWIN_ID = 1142510768340877433
 
 
 @bot.event
 async def on_ready():
     print(f"Запущен как {bot.user}")
-
-    for guild in bot.guilds:
-        if guild.name != "Рубико4":
-            continue
-
-        channel = guild.get_channel(WELCOME_CHANNEL_ID)
-        if channel is None:
-            continue
-
-        await channel.send(f"<@{RETRYWIN_ID}> сама такая")
 
 
 @bot.event
@@ -36,7 +25,7 @@ async def on_member_join(member: discord.Member):
     if channel is None:
         return
 
-    await channel.send(f"Добро пожаловать на сервер **Рубико4**, {member.mention}!")
+    await channel.send(f"Коч коч на сервер **Рубико4**, {member.mention}!")
 
 
 @bot.command()
