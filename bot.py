@@ -10,6 +10,7 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 WELCOME_CHANNEL_ID = int(os.environ["WELCOME_CHANNEL_ID"])
 ROLE_NAME = "Живчик"
+FLOOD_CHANNEL_NAME = "флуділка"
 
 
 class KochView(discord.ui.View):
@@ -79,6 +80,21 @@ class KochView(discord.ui.View):
 @bot.event
 async def on_ready():
     print(f"Запущен как {bot.user}")
+
+
+@bot.event
+async def on_message(message: discord.Message):
+    if message.author.bot or message.guild is None:
+        return
+
+    if (
+        message.guild.name == "Рубико4"
+        and getattr(message.channel, "name", None) == FLOOD_CHANNEL_NAME
+        and message.content.strip().lower() == "коч"
+    ):
+        await message.channel.send("коч")
+
+    await bot.process_commands(message)
 
 
 @bot.event
