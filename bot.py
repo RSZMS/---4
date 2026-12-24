@@ -92,7 +92,7 @@ async def on_message(message: discord.Message):
         and getattr(message.channel, "name", None) == FLOOD_CHANNEL_NAME
         and message.content.strip().lower() == "коч"
     ):
-        await message.channel.send("коч")
+        await message.reply("коч", mention_author=False)
 
     await bot.process_commands(message)
 
