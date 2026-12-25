@@ -18,8 +18,11 @@ FLOOD_CHANNEL_NAME = "флуділка"
 KOCH_WINDOW_SECONDS = 5.0
 KOCH_MAX_MESSAGES = 3
 KOCH_TIMEOUT_SECONDS = 10
+KOCH_REPEAT_LIMIT = 3
+KOCH_ESCALATED_TIMEOUT_SECONDS = 120  # 2 минуты
 
 koch_history: dict[int, deque[float]] = defaultdict(deque)
+koch_violations: dict[int, int] = defaultdict(int)
 
 
 class KochView(discord.ui.View):
@@ -110,16 +113,26 @@ async def on_message(message: discord.Message):
 
         if len(timestamps) > KOCH_MAX_MESSAGES:
             timestamps.clear()
+            koch_violations[message.author.id] += 1
+            violation_count = koch_violations[message.author.id]
+
+            if violation_count >= KOCH_REPEAT_LIMIT:
+                duration = KOCH_ESCALATED_TIMEOUT_SECONDS
+                reply_text = "заебал"
+                reason = "Повторный спам «коч» (3-й раз)"
+                koch_violations[message.author.id] = 0
+            else:
+                duration = KOCH_TIMEOUT_SECONDS
+                reply_text = f"Хватит коч, мут на {duration} сек."
+                reason = "Слишком много «коч»"
+
             if isinstance(message.author, discord.Member):
                 try:
                     await message.author.timeout(
-                        timedelta(seconds=KOCH_TIMEOUT_SECONDS),
-                        reason="Слишком много «коч»",
+                        timedelta(seconds=duration),
+                        reason=reason,
                     )
-                    await message.reply(
-                        f"Хватит коч, мут на {KOCH_TIMEOUT_SECONDS} сек.",
-                        mention_author=False,
-                    )
+                    await message.reply(reply_text, mention_author=False)
                 except discord.Forbidden:
                     await message.reply(
                         "Не могу выдать мут — поднимите роль бота выше роли участника.",
