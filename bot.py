@@ -1,4 +1,7 @@
 import os
+import time
+from collections import defaultdict, deque
+from datetime import timedelta
 import discord
 from discord.ext import commands
 
@@ -11,6 +14,12 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 WELCOME_CHANNEL_ID = int(os.environ["WELCOME_CHANNEL_ID"])
 ROLE_NAME = "Живчик"
 FLOOD_CHANNEL_NAME = "флуділка"
+
+KOCH_WINDOW_SECONDS = 5.0
+KOCH_MAX_MESSAGES = 3
+KOCH_TIMEOUT_SECONDS = 10
+
+koch_history: dict[int, deque[float]] = defaultdict(deque)
 
 
 class KochView(discord.ui.View):
@@ -92,6 +101,32 @@ async def on_message(message: discord.Message):
         and getattr(message.channel, "name", None) == FLOOD_CHANNEL_NAME
         and message.content.strip().lower() == "коч"
     ):
+        now = time.monotonic()
+        timestamps = koch_history[message.author.id]
+        timestamps.append(now)
+
+        while timestamps and now - timestamps[0] > KOCH_WINDOW_SECONDS:
+            timestamps.popleft()
+
+        if len(timestamps) > KOCH_MAX_MESSAGES:
+            timestamps.clear()
+            if isinstance(message.author, discord.Member):
+                try:
+                    await message.author.timeout(
+                        timedelta(seconds=KOCH_TIMEOUT_SECONDS),
+                        reason="Слишком много «коч»",
+                    )
+                    await message.reply(
+                        f"Хватит коч, мут на {KOCH_TIMEOUT_SECONDS} сек.",
+                        mention_author=False,
+                    )
+                except discord.Forbidden:
+                    await message.reply(
+                        "Не могу выдать мут — поднимите роль бота выше роли участника.",
+                        mention_author=False,
+                    )
+            return
+
         await message.reply("коч", mention_author=False)
 
     await bot.process_commands(message)
