@@ -48,7 +48,7 @@ class KochView(discord.ui.View):
                 child.disabled = True
 
         await interaction.response.edit_message(
-            content=f"Коч! Коч {member.mention} роль **{ROLE_NAME}**.",
+            content=f"Коч! {member.mention} роль **{ROLE_NAME}**.",
             view=self,
         )
 
@@ -108,7 +108,7 @@ async def on_member_join(member: discord.Member):
 
     view = KochView(target_user_id=member.id)
     await channel.send(
-        f"Коч коч на сервер **Рубико4**, {member.mention}! Коч?",
+        f"Коч на сервер **Рубико4**, {member.mention}! Коч?",
         view=view,
     )
 
